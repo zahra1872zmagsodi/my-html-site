@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardioAI | تشخیص آریتمی</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+      background: #0d0d0d;
+      background-image: radial-gradient(circle at 20% 15%, rgba(220, 38, 38, 0.10) 0%, transparent 35%),
+                        radial-gradient(circle at 80% 85%, rgba(220, 38, 38, 0.08) 0%, transparent 40%);
+      color: #f5f5f5;
+      min-height: 100vh;
+      line-height: 1.7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .pulse-icon {
+      font-size: 2.8rem;
+      color: #dc2626;
+      filter: drop-shadow(0 0 14px rgba(220, 38, 38, 0.6));
+      animation: heartbeat 1.6s infinite ease-in-out;
+      margin-bottom: 8px;
+    }
+
+    @keyframes heartbeat {
+      0%   { transform: scale(1); }
+      15%  { transform: scale(1.12); }
+      30%  { transform: scale(1); }
+      45%  { transform: scale(1.08); }
+      60%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    header h1 span {
+      color: #dc2626;
+    }
+
+    header p {
+      color: #b3b3b3;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    header p i {
+      color: #dc2626;
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 7px 22px;
+      background: rgba(220, 38, 38, 0.10);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      border-radius: 40px;
+      color: #f87171;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2e2e2e;
+      border-radius: 26px;
+      padding: 28px 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.85);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 22px 50px -14px rgba(220, 38, 38, 0.18);
+      border-color: #3d3d3d;
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 22px;
+      color: #ffffff;
+      border-bottom: 2px solid #2e2e2e;
+      padding-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .card h2 i {
+      font-size: 1.4rem;
+      color: #dc2626;
+    }
+
+    /* ===== FORM GRID ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #e5e5e5;
+    }
+
+    .field label i {
+      color: #dc2626;
+      width: 18px;
+      font-size: 0.9rem;
+    }
+
+    .field small {
+      display: block;
+      color: #808080;
+      font-size: 0.7rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+      padding-right: 26px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0d0d0d;
+      border: 1.5px solid #2e2e2e;
+      border-radius: 16px;
+      color: #f5f5f5;
+      font-size: 0.95rem;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+
+    .field input:focus {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15);
+      background: #141414;
+    }
+
+    .field input::placeholder {
+      color: #5c5c5c;
+      font-weight: 400;
+      font-size: 0.9rem;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+      align-items: center;
+    }
+
+    button {
+      padding: 13px 26px;
+      border: none;
+      border-radius: 40px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    button i {
+      font-size: 1rem;
+    }
+
+    .btn-main {
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 8px 24px -6px rgba(220, 38, 38, 0.5);
+    }
+
+    .btn-main:hover {
+      transform: scale(1.03);
+      background: #b91c1c;
+      box-shadow: 0 12px 30px -6px rgba(220, 38, 38, 0.7);
+    }
+
+    .btn-sec {
+      background: #262626;
+      color: #e5e5e5;
+      border: 1px solid #3d3d3d;
+    }
+
+    .btn-sec:hover {
+      background: #333333;
+      border-color: #dc2626;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* ===== RESULT BOX ===== */
+    #result {
+      display: none;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 26px 20px;
+      border-radius: 24px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .result-box.bad {
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(220, 38, 38, 0.55);
+      box-shadow: 0 0 40px rgba(220, 38, 38, 0.15);
+    }
+
+    .result-box.good {
+      background: rgba(0, 230, 118, 0.08);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      box-shadow: 0 0 40px rgba(0, 230, 118, 0.10);
+    }
+
+    .result-box i {
+      font-size: 3rem;
+      margin-bottom: 4px;
+    }
+
+    .result-box.bad i {
+      color: #dc2626;
+      text-shadow: 0 0 25px rgba(220, 38, 38, 0.8);
+    }
+
+    .result-box.good i {
+      color: #00e676;
+      text-shadow: 0 0 25px rgba(0, 230, 118, 0.8);
+    }
+
+    .result-box h3 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .result-box.bad h3 {
+      color: #f87171;
+    }
+
+    .result-box.good h3 {
+      color: #00e676;
+    }
+
+    .risk {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 24px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .r-high {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .r-mid {
+      background: #f59e0b;
+      color: #1a1a1a;
+    }
+
+    .r-low {
+      background: #00e676;
+      color: #0a281c;
+    }
+
+    /* ===== PROBABILITY BARS ===== */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .bar-row span {
+      width: 150px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #d4d4d4;
+    }
+
+    .bar-row span i {
+      color: #dc2626;
+      font-size: 0.9rem;
+    }
+
+    .track {
+      flex: 1;
+      height: 30px;
+      background: #0d0d0d;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #2e2e2e;
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 20px;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 14px;
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: 40px;
+    }
+
+    .fill-a {
+      background: linear-gradient(90deg, #dc2626, #f87171);
+    }
+
+    .fill-n {
+      background: linear-gradient(90deg, #00c9a7, #00e676);
+    }
+
+    .note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #808080;
+      margin-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-top: 1px dashed #2e2e2e;
+      padding-top: 18px;
+    }
+
+    .note i {
+      color: #dc2626;
+      font-size: 0.8rem;
+    }
+
+    footer {
+      text-align: center;
+      color: #666666;
+      font-size: 0.8rem;
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    footer i {
+      color: #dc2626;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .wrap { padding: 16px 12px 30px; }
+      .card { padding: 20px 16px; }
+      .bar-row span { width: 115px; font-size: 0.8rem; }
+      .bar-row span i { display: none; }
+      .btns button { flex: 1 1 auto; justify-content: center; padding: 12px 16px; }
+      header h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="pulse-icon">
+      <i class="fas fa-heartbeat"></i>
+    </div>
+    <h1>Cardio<span>AI</span></h1>
+    <p>
+      <i class="fas fa-microchip"></i>
+      تشخیص هوشمند آریتمی قلبی
+      <i class="fas fa-heart-pulse"></i>
+    </p>
+    <div class="badge">
+      <i class="fas fa-heart"></i>
+      ۸ ویژگی بهینه · دقت ~۷۹٪
+      <i class="fas fa-bolt"></i>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>
+      <i class="fas fa-keyboard"></i>
+      ورود مقادیر
+    </h2>
+    <form id="form">
+      <div class="grid">
+        <div class="field">
+          <label><i class="fas fa-wave-square"></i> فاصله QT (ms)</label>
+          <small>۳۵۰ – ۴۸۰</small>
+          <input type="number" step="any" id="qt_interval" placeholder="430" required>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-exchange-alt"></i> وارونگی موج T</label>
+          <small>۰ – ۱</small>
+          <input type="number" step="any" id="t_wave_inversion" placeholder="0.55" required>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-balance-scale"></i> نسبت LF/HF</label>
+          <small>۰.۵ – ۳</small>
+          <input type="number" step="any" id="lf_hf_ratio" placeholder="1.95" required>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-chart-simple"></i> دامنه موج P (mV)</label>
+          <small>۰.۰۵ – ۰.۳۰</small>
+          <input type="number" step="any" id="p_wave_amplitude" placeholder="0.16" required>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-heart"></i> فشار دیاستولیک</label>
+          <small>نرمالایز ۰ – ۲</small>
+          <input type="number" step="any" id="blood_pressure_dia" placeholder="0.45" required>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-arrow-trend-up"></i> بالا آمدن ST (mV)</label>
+          <small>۰ – ۰.۴</small>
+          <input type="number" step="any" id="st_elevation" placeholder="0.12" required>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-weight-scale"></i> BMI</label>
+          <small>نرمالایز ۰ – ۲</small>
+          <input type="number" step="any" id="bmi" placeholder="0.35" required>
+        </div>
+        <div class="field">
+          <label><i class="fas fa-clock"></i> فاصله PR (ms)</label>
+          <small>۱۲۰ – ۲۲۰</small>
+          <input type="number" step="any" id="pr_interval" placeholder="170" required>
+        </div>
+      </div>
+      <div class="btns">
+        <button type="submit" class="btn-main">
+          <i class="fas fa-play"></i> شروع تشخیص
+        </button>
+        <button type="button" class="btn-sec" onclick="fill(1)">
+          <i class="fas fa-triangle-exclamation"></i> نمونه پرخطر
+        </button>
+        <button type="button" class="btn-sec" onclick="fill(0)">
+          <i class="fas fa-shield-heart"></i> نمونه کم‌خطر
+        </button>
+        <button type="reset" class="btn-sec">
+          <i class="fas fa-eraser"></i> پاک کردن
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card" id="result">
+    <h2>
+      <i class="fas fa-clipboard-check"></i>
+      نتیجه تحلیل
+    </h2>
+    <div class="result-box" id="box">
+      <i id="resultIcon" class="fas fa-heartbeat"></i>
+      <h3 id="label">—</h3>
+      <div class="risk" id="risk">—</div>
+    </div>
+    <div class="bar-row">
+      <span><i class="fas fa-bolt"></i> احتمال آریتمی</span>
+      <div class="track"><div class="fill fill-a" id="barA" style="width:0%">0%</div></div>
+    </div>
+    <div class="bar-row">
+      <span><i class="fas fa-leaf"></i> احتمال نرمال</span>
+      <div class="track"><div class="fill fill-n" id="barN" style="width:0%">0%</div></div>
+    </div>
+    <p class="note">
+      <i class="fas fa-stethoscope"></i>
+      این ابزار آموزشی است و جایگزین تشخیص پزشک نیست.
+      <i class="fas fa-heart-crack"></i>
+    </p>
+  </div>
+
+  <footer>
+    <i class="fas fa-heart"></i>
+    CardioAI v1 · ۸ ویژگی
+    <i class="fas fa-heartbeat"></i>
+  </footer>
+</div>
+
+<script>
+  var MEANS = {qt_interval:422.2,t_wave_inversion:0.54,lf_hf_ratio:1.832,p_wave_amplitude:0.164,blood_pressure_dia:0.394,st_elevation:0.106,bmi:0.401,pr_interval:168.9};
+  var STDS  = {qt_interval:17.2,t_wave_inversion:0.136,lf_hf_ratio:0.344,p_wave_amplitude:0.038,blood_pressure_dia:0.294,st_elevation:0.068,bmi:0.305,pr_interval:14.1};
+  var W = {
+    qt_interval:{w:0.28,dir:1}, t_wave_inversion:{w:0.24,dir:-1}, lf_hf_ratio:{w:0.22,dir:1},
+    p_wave_amplitude:{w:0.08,dir:1}, blood_pressure_dia:{w:0.05,dir:1}, st_elevation:{w:0.05,dir:1},
+    bmi:{w:0.04,dir:1}, pr_interval:{w:0.04,dir:1}
+  };
+
+  function sigmoid(x){ return 1/(1+Math.exp(-x)); }
+
+  function predict(v){
+    var score=0;
+    for(var k in W){
+      var z=(v[k]-MEANS[k])/STDS[k];
+      score += W[k].w * W[k].dir * z;
+    }
+    var p = sigmoid(score*1.8);
+    return {pred: p>=0.5?1:0, pA:p, pN:1-p};
+  }
+
+  function fill(t){
+    if(t===1){
+      document.getElementById('qt_interval').value=445;
+      document.getElementById('t_wave_inversion').value=0.42;
+      document.getElementById('lf_hf_ratio').value=2.15;
+      document.getElementById('p_wave_amplitude').value=0.18;
+      document.getElementById('blood_pressure_dia').value=0.55;
+      document.getElementById('st_elevation').value=0.18;
+      document.getElementById('bmi').value=0.55;
+      document.getElementById('pr_interval').value=175;
+    } else {
+      document.getElementById('qt_interval').value=405;
+      document.getElementById('t_wave_inversion').value=0.68;
+      document.getElementById('lf_hf_ratio').value=1.45;
+      document.getElementById('p_wave_amplitude').value=0.14;
+      document.getElementById('blood_pressure_dia').value=0.28;
+      document.getElementById('st_elevation').value=0.06;
+      document.getElementById('bmi').value=0.25;
+      document.getElementById('pr_interval').value=160;
+    }
+  }
+
+  document.getElementById('form').onsubmit = function(e){
+    e.preventDefault();
+    var keys = Object.keys(W);
+    var v = {};
+    for(var i=0;i<keys.length;i++) v[keys[i]] = parseFloat(document.getElementById(keys[i]).value);
+    var r = predict(v);
+    var box = document.getElementById('box');
+    var label = document.getElementById('label');
+    var risk = document.getElementById('risk');
+    var resultIcon = document.getElementById('resultIcon');
+    var pA = Math.round(r.pA*100);
+    var pN = Math.round(r.pN*100);
+
+    if(r.pred===1){
+      box.className='result-box bad';
+      label.textContent='آریتمی قلبی تشخیص داده شد';
+      resultIcon.className = 'fas fa-heart-crack';
+    } else {
+      box.className='result-box good';
+      label.textContent='ریتم قلب طبیعی است';
+      resultIcon.className = 'fas fa-heart-pulse';
+    }
+
+    if(r.pA>=0.7){ risk.textContent='ریسک بالا'; risk.className='risk r-high'; }
+    else if(r.pA>=0.4){ risk.textContent='ریسک متوسط'; risk.className='risk r-mid'; }
+    else { risk.textContent='ریسک پایین'; risk.className='risk r-low'; }
+
+    document.getElementById('barA').style.width=pA+'%';
+    document.getElementById('barA').textContent=pA+'%';
+    document.getElementById('barN').style.width=pN+'%';
+    document.getElementById('barN').textContent=pN+'%';
+    document.getElementById('result').style.display='block';
+    document.getElementById('result').scrollIntoView({behavior:'smooth'});
+  };
+</script>
+</body>
+</html>
